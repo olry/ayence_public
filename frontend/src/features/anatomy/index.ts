@@ -1,0 +1,1 @@
+export { AnatomyPage } from './AnatomyPage'

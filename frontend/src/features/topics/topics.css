@@ -1,0 +1,30 @@
+.topics { max-width: var(--page-max); }
+.topics-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; }
+.topics-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr); gap: 20px; align-items: start; }
+.topic-list { border-top: 1px solid var(--hairline); }
+.topic-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 14px 4px 14px 10px; border-bottom: 1px solid var(--hairline); color: var(--text); text-align: left; transition: background-color var(--motion), color var(--motion); }
+.topic-row:hover { background: var(--bg-hover); color: var(--text-heading); }
+.topic-row:active { transform: none; }
+.topic-row.active { color: var(--text-heading); box-shadow: inset 2px 0 0 var(--accent); }
+.topic-row__name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.topic-row__name small { font-size: 11px; color: var(--text-faint); }
+.topic-row strong { font-size: var(--t-1); color: var(--text-muted); flex: none; }
+.topic-row.active strong { color: var(--accent-ink); }
+.topic-detail { padding: clamp(20px, 3vw, 32px); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.topic-detail h2 { margin: 0 0 18px; font-size: 22px; }
+.mastery-number { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 42px; line-height: 1; color: var(--accent-ink); }
+.mastery-number small { font-family: var(--font-body); font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.mastery-track { height: 4px; margin: 14px 0 22px; background: var(--surface-3); }
+.mastery-track i { display: block; height: 100%; background: var(--accent); transition: width 400ms ease; }
+.topic-detail .defs { margin-bottom: 26px; }
+.topic-detail .def { font-size: 12px; padding: 8px 0; }
+@media (max-width: 900px) {
+  .topics-head { flex-direction: column; gap: 8px; }
+  .topics-layout { grid-template-columns: 1fr; }
+}
+@media (min-width: 861px) {
+  .topics-head { margin-bottom: 20px; }
+  .topics-head .page-heading { margin-bottom: 0; }
+  .topics-layout { align-items: stretch; }
+  .topics-layout .topic-detail { align-self: start; max-height: 100%; overflow-y: auto; }
+}

@@ -1,0 +1,38 @@
+import { defineCopy } from '@/shared/i18n'
+
+export const COPY = defineCopy({
+  en: {
+    eyebrow: 'Exam preparation', title: 'Practice the pressure, not just the content.', lead: 'Timed blocks built from your own questions, marked at the end with a rationale on every option. They do not touch the review schedule.',
+    next: 'Next assessment', noDate: 'No exam date set', setDate: 'Set it on the course', daysToGo: 'days to go', today: 'today', past: 'passed',
+    course: 'Course', start: 'Begin', starting: 'Starting', needsMcq: 'This course has no multiple-choice questions yet.',
+    blueprint: 'Blueprint', blueprintAside: 'items per topic · mastery', readiness: 'Readiness', readinessLead: (pct: number) => (pct >= 80 ? 'You are on pace for this exam. Keep the weakest topic in every session.' : pct >= 50 ? 'Getting there. Spend your next sessions on the topics at the top of the blueprint.' : 'Early days. The blueprint shows where the marks are; start at the top.'),
+    baseline: (delta: number) => `${delta > 0 ? '+' : ''}${delta} points`, sinceFirst: 'since your first attempt', noChange: 'No change', firstAttempt: 'No attempt yet. The first one sets your baseline.',
+    block: 'Block size', minutes: (n: number) => `${n} min`, pastAttempts: 'Past attempts', attemptLine: (score: number, questions: number) => `${score}/${questions}`,
+    error: 'Could not start an exam. The course needs multiple-choice questions.', submitError: 'Could not submit the exam. Your answers are still here; try again.',
+    noCourses: 'Create a course and add questions before a mock exam.',
+    blockNames: ['Quick check', 'Standard block', 'Half paper', 'Full mock'], blockNotes: ['Between lectures', 'A normal session', 'Weekend practice', 'Exam conditions'],
+    allName: 'Every question', allNote: 'All you have so far',
+    single: 'Single best answer', multi: 'Select all that apply', nextQ: 'Next', finishMark: 'Finish and mark',
+    resultLine: (score: number, of: number) => `${score} of ${of} correct`, anotherBlock: 'Another block',
+    reviewMistakes: (n: number) => `Review your ${n} ${n === 1 ? 'mistake' : 'mistakes'}`,
+    timeLeft: 'left', timeUp: 'Time is up. Your answers are being marked.',
+    locale: 'en-GB',
+  },
+  fr: {
+    eyebrow: 'Préparation aux examens', title: 'Entraînez la pression, pas seulement le contenu.', lead: 'Des blocs chronométrés tirés de vos propres questions, corrigés à la fin avec une justification par option. Ils ne touchent pas au calendrier de révision.',
+    next: 'Prochaine évaluation', noDate: 'Pas de date d’examen', setDate: 'Fixez-la sur le cours', daysToGo: 'jours restants', today: 'aujourd’hui', past: 'passé',
+    course: 'Cours', start: 'Commencer', starting: 'Démarrage', needsMcq: 'Ce cours n’a pas encore de questions à choix multiple.',
+    blueprint: 'Plan de l’épreuve', blueprintAside: 'éléments par sujet · maîtrise', readiness: 'Préparation', readinessLead: (pct: number) => (pct >= 80 ? 'Vous êtes dans les temps pour cet examen. Gardez le sujet le plus faible dans chaque séance.' : pct >= 50 ? 'Ça avance. Consacrez vos prochaines séances aux sujets en haut du plan.' : 'C’est le début. Le plan montre où sont les points ; commencez par le haut.'),
+    baseline: (delta: number) => `${delta > 0 ? '+' : ''}${delta} points`, sinceFirst: 'depuis votre première tentative', noChange: 'Pas de changement', firstAttempt: 'Aucune tentative encore. La première fixe votre point de départ.',
+    block: 'Taille du bloc', minutes: (n: number) => `${n} min`, pastAttempts: 'Tentatives passées', attemptLine: (score: number, questions: number) => `${score}/${questions}`,
+    error: 'Impossible de démarrer un examen. Le cours a besoin de questions à choix multiple.', submitError: 'Impossible d’envoyer l’examen. Vos réponses sont toujours là ; réessayez.',
+    noCourses: 'Créez un cours et ajoutez des questions avant un examen blanc.',
+    blockNames: ['Contrôle rapide', 'Bloc standard', 'Demi-épreuve', 'Examen blanc'], blockNotes: ['Entre deux cours', 'Une séance normale', 'Entraînement du week-end', 'Conditions d’examen'],
+    allName: 'Toutes les questions', allNote: 'Tout ce que vous avez pour l’instant',
+    single: 'Une seule bonne réponse', multi: 'Cochez toutes les bonnes réponses', nextQ: 'Suivante', finishMark: 'Terminer et corriger',
+    resultLine: (score: number, of: number) => `${score} sur ${of} justes`, anotherBlock: 'Un autre bloc',
+    reviewMistakes: (n: number) => `Revoir ${n === 1 ? 'votre erreur' : `vos ${n} erreurs`}`,
+    timeLeft: 'restantes', timeUp: 'Le temps est écoulé. Vos réponses sont en cours de correction.',
+    locale: 'fr-FR',
+  },
+})

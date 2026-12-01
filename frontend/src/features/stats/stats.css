@@ -1,0 +1,33 @@
+.progress-page { max-width: var(--page-max); display: flex; flex-direction: column; gap: 16px; }
+.progress-page .page-heading { margin-bottom: 14px; }
+.progress-stats { border-radius: var(--radius-panel); display: flex; flex-wrap: wrap; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); }
+.progress-stats div { flex: 1 1 0; padding: 16px; background: var(--surface); }
+.progress-stats strong { display: block; color: var(--text-heading); font-size: 23px; line-height: 1; }
+.progress-stats span { display: block; margin-top: 6px; color: var(--text-faint); font-size: 10px; }
+.progress-bars { position: relative; display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-top: 12px; }
+.progress-bars > div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 7px; }
+.progress-bars > div > i { width: 100%; max-width: 28px; background: var(--surface-3); border-radius: var(--radius-mark) var(--radius-mark) 0 0; }
+.progress-bars > div > i.ok { background: var(--success); }
+.progress-bars > div > span { color: var(--text-faint); font-size: 9px; }
+.progress-val { height: 12px; font-size: 10px; color: var(--text-muted); }
+.progress-target { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--hairline-2); pointer-events: none; }
+.progress-bottom { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
+.rank-row, .milestone { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--hairline); color: var(--text); font-size: 12px; }
+.rank-row:last-child, .milestone:last-child { border-bottom: 0; }
+.rank-row strong { color: var(--success); }
+.milestone { align-items: center; justify-content: flex-start; gap: 10px; }
+.milestone b { width: 36px; color: var(--accent-ink); font-size: 14px; }
+@media (max-width: 860px) {
+  .progress-stats div { flex-basis: 40%; }
+  .progress-bottom { grid-template-columns: 1fr; }
+}
+.progress-page.fit { gap: 0; }
+.progress-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; }
+.progress-body > .progress-stats, .progress-body > .progress-year { grid-column: 1 / -1; }
+@media (min-width: 861px) {
+  .progress-weekly .widget-body { display: flex; flex-direction: column; }
+  .progress-weekly .progress-bars { flex: 1; height: auto; min-height: 110px; }
+}
+@media (max-width: 860px) {
+  .progress-body { grid-template-columns: 1fr; }
+}

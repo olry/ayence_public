@@ -1,0 +1,8 @@
+.coming-soon { max-width: 680px; padding-top: 60px; }
+.coming-soon h1 { max-width: 520px; }
+.coming-orbit { position: relative; width: 180px; height: 110px; margin: 55px 0 0; border: 1px solid var(--hairline); border-radius: 50%; }
+.coming-orbit b { position: absolute; left: 79px; top: 35px; color: var(--accent-ink); font-size: 30px; font-weight: 400; }
+.coming-orbit i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+.coming-orbit i:nth-child(1) { left: 34px; top: 26px; }
+.coming-orbit i:nth-child(2) { right: 30px; top: 42px; }
+.coming-orbit i:nth-child(3) { left: 72px; bottom: 12px; }

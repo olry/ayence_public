@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\gateway\Ayence.Gateway.csproj" />
+    <ProjectReference Include="..\identity\Ayence.Identity.csproj" />
+    <ProjectReference Include="..\library\Ayence.Library.csproj" />
+    <ProjectReference Include="..\learning\Ayence.Learning.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\gateway\appsettings.json" Link="settings\gateway\appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\identity\appsettings.json" Link="settings\identity\appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\library\appsettings.json" Link="settings\library\appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\learning\appsettings.json" Link="settings\learning\appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="DropReferencedAppSettings" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_Dup Include="@(AllItemsFullPathWithTargetPath)" Condition="$([System.String]::Copy('%(TargetPath)').StartsWith('appsettings'))" />
+      <AllItemsFullPathWithTargetPath Remove="@(_Dup)" MatchOnMetadata="TargetPath" />
+    </ItemGroup>
+  </Target>
+  <Target Name="DropReferencedAppSettingsOnPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_PubDup Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(RelativePath)').StartsWith('appsettings'))" />
+      <ResolvedFileToPublish Remove="@(_PubDup)" MatchOnMetadata="RelativePath" />
+    </ItemGroup>
+  </Target>
+
+</Project>

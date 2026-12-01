@@ -1,0 +1,49 @@
+.settings { max-width: 1120px; }
+.settings-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 30px; align-items: start; }
+.settings-tabs { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
+.settings-tabs button { padding: 10px 0; border-bottom: 1px solid var(--hairline); color: var(--text-muted); text-align: left; font-size: 13px; transition: color var(--motion); }
+.settings-tabs button:hover { color: var(--text-heading); }
+.settings-tabs button:active { transform: none; }
+.settings-tabs button.active { color: var(--accent-ink); font-weight: 600; }
+.settings-content { max-width: 760px; }
+.settings .defs { border-top: 1px solid var(--rule); }
+.settings form ~ .defs { margin-top: 28px; }
+.settings .def .btn.text { font-size: var(--t-1); }
+.settings .def { align-items: baseline; }
+.settings .def dt { font-size: var(--t-1); }
+.connection-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.connection-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+.connection-row .dot { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex: none; }
+.connection-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.connection-text strong { color: var(--text-heading); font-size: 13px; }
+.connection-text small { font-size: 11px; color: var(--text-faint); }
+.connection-setup { padding: 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.connection-setup textarea { font-size: 11px; line-height: 1.4; word-break: break-all; resize: none; margin-top: 6px; }
+.connection-snippet { margin-top: 16px; }
+.connection-snippet__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; font-size: var(--t-1); color: var(--text-heading); }
+.connection-snippet pre { margin: 0; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--radius-control); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; color: var(--text); }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
+.theme-opt { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; text-align: left; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.theme-opt:hover { border-color: var(--hairline-2); }
+.theme-opt.on { border-color: var(--accent-deep); box-shadow: inset 0 0 0 1px var(--accent-deep); }
+.theme-preview { position: relative; display: block; height: 92px; margin-bottom: 6px; overflow: hidden; }
+.theme-sample { position: absolute; top: 12px; left: 14px; font-size: 26px; line-height: 1; letter-spacing: -0.02em; }
+.theme-panel { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; }
+.theme-panel i { display: block; height: 4px; width: 70%; border-radius: 2px; }
+.theme-panel i + i { width: 45%; }
+.theme-accent { position: absolute; top: 14px; right: 14px; width: 34px; height: 16px; }
+.theme-name { font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.theme-meta { font-size: 11px; color: var(--text-faint); }
+.theme-opt.on .theme-meta { color: var(--accent-ink); }
+@media (max-width: 860px) {
+  .settings-layout { grid-template-columns: 1fr; gap: 18px; }
+  .settings-tabs { flex-direction: row; flex-wrap: wrap; column-gap: 4px; border-top: 0; border-bottom: 1px solid var(--hairline); }
+  .settings-tabs button { padding: 9px 10px; white-space: nowrap; border-bottom: 2px solid transparent; }
+  .settings-tabs button.active { border-bottom-color: var(--accent); }
+}
+@media (min-width: 861px) {
+  .settings.fit .page-heading { margin-bottom: 20px; }
+  .settings-layout { align-items: stretch; }
+  .settings-tabs { align-self: start; }
+  .settings-content { padding-right: 12px; padding-bottom: 8px; }
+}

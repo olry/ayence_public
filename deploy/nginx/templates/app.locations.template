@@ -1,0 +1,52 @@
+include /etc/nginx/snippets/security-headers.conf;
+limit_conn perip 20;
+limit_req zone=static burst=100 nodelay;
+
+root /usr/share/nginx/html;
+index index.html;
+
+location /api/ {
+    limit_req zone=api burst=60 nodelay;
+    include /etc/nginx/snippets/proxy.conf;
+    include /etc/nginx/snippets/upstream-${INTERNAL_SCHEME}.conf;
+    proxy_pass ${INTERNAL_SCHEME}://gateway;
+}
+
+location ~ ^/api/identity/v1/(login|register|password/(forgot|reset)|email/(verify|resend)|google/(start|callback))$ {
+    limit_req zone=auth burst=5 nodelay;
+    include /etc/nginx/snippets/proxy.conf;
+    include /etc/nginx/snippets/upstream-${INTERNAL_SCHEME}.conf;
+    proxy_pass ${INTERNAL_SCHEME}://gateway;
+}
+
+location ~ ^/api/identity/v1/(refresh|logout)$ {
+    limit_req zone=session burst=50 nodelay;
+    include /etc/nginx/snippets/proxy.conf;
+    include /etc/nginx/snippets/upstream-${INTERNAL_SCHEME}.conf;
+    proxy_pass ${INTERNAL_SCHEME}://gateway;
+}
+
+location ~ ^/api/(material/v1/courses/[^/]+/files|library/v1/courses/[^/]+/import/anki)$ {
+    limit_req zone=upload burst=5 nodelay;
+    client_max_body_size 65m;
+    proxy_request_buffering off;
+    include /etc/nginx/snippets/proxy.conf;
+    include /etc/nginx/snippets/upstream-${INTERNAL_SCHEME}.conf;
+    proxy_pass ${INTERNAL_SCHEME}://gateway;
+}
+
+location /assets/ {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    try_files $uri =404;
+}
+location = /index.html {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "no-cache" always;
+}
+location / {
+    try_files $uri /index.html;
+}
+
+location = /robots.txt { default_type text/plain; return 200 "User-agent: *\nDisallow: /\n"; }
+location = /healthz { return 200 "ok"; add_header Content-Type text/plain; }

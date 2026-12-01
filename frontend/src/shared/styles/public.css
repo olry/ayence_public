@@ -1,0 +1,18 @@
+.public { min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); }
+.public-frame { max-width: 1180px; margin: 0 auto; padding: 28px 44px 40px; }
+.public-top { margin-bottom: 36px; }
+
+.pt { display: flex; justify-content: space-between; align-items: center; }
+.pt-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-heading); }
+.pt-brand svg, .pt-brand .brand-logo { width: 24px; height: 24px; }
+.pt-wordmark { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: var(--t-4); line-height: 1; letter-spacing: -0.01em; }
+.pt-prefs { display: flex; gap: 14px; align-items: center; }
+.pt-theme { color: var(--text-muted); }
+.pt-theme:hover { color: var(--text-heading); }
+.pt-brand:focus-visible, .pt-theme:focus-visible, .pt-lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:root[data-scheme='light'] .public :is(input, button, a):focus-visible { outline-color: var(--text-heading); }
+
+@media (max-width: 900px) {
+  .public-frame { padding: 24px 20px 48px; }
+  .public-top { margin-bottom: 28px; }
+}

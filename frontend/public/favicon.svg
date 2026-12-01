@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Ayence mark: two nested squares. Cream on the page's near-black brown so it reads on light and dark tab bars alike. -->
+  <rect width="32" height="32" rx="6" fill="#1B130D"/>
+  <g fill="none" stroke="#FED8B1" stroke-width="2">
+    <rect x="5" y="5" width="22" height="22"/>
+  </g>
+  <rect x="11.5" y="11.5" width="15.5" height="15.5" fill="#FED8B1"/>
+</svg>

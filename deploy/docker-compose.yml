@@ -1,0 +1,305 @@
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-contained: &contained
+  restart: unless-stopped
+  logging: *logging
+  pids_limit: 256
+  cpus: 1
+  security_opt: [no-new-privileges:true]
+  ulimits:
+    nofile: { soft: 65536, hard: 65536 }
+
+x-service: &service
+  <<: *contained
+  mem_limit: ${SERVICE_MEMORY:-256m}
+  environment: &service-env
+    ASPNETCORE_ENVIRONMENT: Production
+    App__Name: ${BRAND_NAME:-Ayence}
+    Messaging__Redis: ${REDIS_URL:-redis:6379,password=${REDIS_PASSWORD}}
+    Proxy__KnownNetworks__0: 172.16.0.0/12
+    Proxy__KnownNetworks__1: 10.0.0.0/8
+    Logging__LogLevel__Default: ${LOG_LEVEL:-Information}
+    Logging__LogLevel__Microsoft.AspNetCore: Warning
+    Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
+    Telemetry__Otlp__Endpoint: ${OTLP_ENDPOINT:-}
+    Telemetry__Otlp__Headers: ${OTLP_HEADERS:-}
+  networks: [backend]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+x-gateway-env: &gateway-env
+  Features__Assistant: ${FEATURE_ASSISTANT:-false}
+  Identity__Issuer: https://${DOMAIN:-localhost}/api/identity
+  Identity__Audience: ayence
+
+x-identity-env: &identity-env
+  ConnectionStrings__Identity: ${IDENTITY_DB:-Host=postgres;Database=ayence_identity;Username=ayence;Password=${POSTGRES_PASSWORD}}
+  Jwt__Issuer: https://${DOMAIN:-localhost}/api/identity
+  Jwt__Audience: ayence
+  Jwt__KeyPath: /keys/identity-signing.pem
+  Jwt__GenerateKeyIfMissing: "true"
+  App__BaseUrl: https://${DOMAIN:-localhost}
+  Mail__Provider: ${MAIL_PROVIDER:-file}
+  Mail__From: ${MAIL_FROM:-Ayence <no-reply@localhost>}
+  Mail__Smtp__Host: ${MAIL_SMTP_HOST:-}
+  Mail__Smtp__Port: ${MAIL_SMTP_PORT:-587}
+  Mail__Smtp__User: ${MAIL_SMTP_USER:-}
+  Mail__Smtp__Password: ${MAIL_SMTP_PASSWORD:-}
+  Mail__Smtp__UseSsl: "true"
+  Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+  Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+  Captcha__Provider: ${CAPTCHA_PROVIDER:-none}
+  Captcha__SiteKey: ${CAPTCHA_SITE_KEY:-}
+  Captcha__Secret: ${CAPTCHA_SECRET:-}
+  Identity__Registration__Mode: ${REGISTRATION_MODE:-closed}
+  Identity__Registration__Allowlist: ${REGISTRATION_ALLOWLIST:-}
+
+x-gateway: &gateway
+  <<: *service
+  profiles: [split]
+  mem_limit: ${GATEWAY_MEMORY:-512m}
+  build:
+    context: ..
+    dockerfile: deploy/service.Dockerfile
+    args: { PROJECT: services/gateway/Ayence.Gateway.csproj }
+  environment:
+    <<: [*service-env, *gateway-env]
+    Identity__Authority: ${INTERNAL_SCHEME:-http}://identity:${INTERNAL_PORT:-8080}
+    ReverseProxy__Clusters__identity__Destinations__primary__Address: ${INTERNAL_SCHEME:-http}://identity:${INTERNAL_PORT:-8080}/
+    ReverseProxy__Clusters__library__Destinations__primary__Address: ${INTERNAL_SCHEME:-http}://library:${INTERNAL_PORT:-8080}/
+    ReverseProxy__Clusters__learning__Destinations__primary__Address: ${INTERNAL_SCHEME:-http}://learning:${INTERNAL_PORT:-8080}/
+    ReverseProxy__Clusters__material__Destinations__primary__Address: ${INTERNAL_SCHEME:-http}://material:${INTERNAL_PORT:-8080}/
+    ReverseProxy__Clusters__mcp__Destinations__primary__Address: ${INTERNAL_SCHEME:-http}://mcp:${INTERNAL_PORT:-8080}/
+  networks: [edge, backend]
+  depends_on:
+    identity: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  edge:
+    <<: *contained
+    build:
+      context: ..
+      dockerfile: deploy/edge.Dockerfile
+      args:
+        VITE_FEATURE_ASSISTANT: "${VITE_FEATURE_ASSISTANT:-0}"
+        VITE_BRAND_NAME: "${BRAND_NAME:-Ayence}"
+        VITE_BRAND_LOGO: "${BRAND_LOGO:-}"
+        VITE_BRAND_FAVICON: "${BRAND_FAVICON:-}"
+        VITE_BRAND_THEMES: "${BRAND_THEMES:-}"
+        VITE_BRAND_THEME: "${BRAND_THEME:-}"
+    mem_limit: 64m
+    cpus: 0.5
+    ports:
+      - "${EDGE_BIND:-0.0.0.0}:80:80"
+      - "${EDGE_BIND:-0.0.0.0}:443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      EDGE_MODE: ${EDGE_MODE:-tls}
+      INTERNAL_SCHEME: ${INTERNAL_SCHEME:-http}
+      GATEWAY_UPSTREAMS: ${GATEWAY_UPSTREAMS:-server gateway-a:8080 max_fails=3 fail_timeout=10s;}
+    volumes:
+      - ./tls/certs:/etc/nginx/certs
+      - certbot-www:/var/www/certbot:ro
+    networks: [edge]
+    depends_on:
+      app: { condition: service_healthy, required: false }
+      gateway-a: { condition: service_healthy, required: false }
+
+  app:
+    <<: *service
+    scale: ${APP_SCALE:-1}
+    mem_limit: ${APP_MEMORY:-512m}
+    cpus: ${APP_CPUS:-2}
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/host/Ayence.Host.csproj }
+    environment:
+      <<: [*service-env, *gateway-env, *identity-env]
+      ConnectionStrings__Library: ${LIBRARY_DB:-Host=postgres;Database=ayence_library;Username=ayence;Password=${POSTGRES_PASSWORD}}
+      ConnectionStrings__Learning: ${LEARNING_DB:-Host=postgres;Database=ayence_learning;Username=ayence;Password=${POSTGRES_PASSWORD}}
+      HEALTH_PORTS: "5101 5102 5103"
+    volumes:
+      - identity-keys:/keys
+      - identity-mail:/app/.mail
+    networks:
+      edge: { aliases: [gateway-a] }
+      backend: {}
+
+  tunnel:
+    <<: *contained
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    mem_limit: 64m
+    cpus: 0.5
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks: [edge]
+    depends_on:
+      edge: { condition: service_healthy }
+
+  gateway-a:
+    <<: *gateway
+  gateway-b:
+    <<: *gateway
+    profiles: [ha]
+
+  identity:
+    <<: *service
+    profiles: [split]
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/identity/Ayence.Identity.csproj }
+    environment:
+      <<: [*service-env, *identity-env]
+    volumes:
+      - identity-keys:/keys
+      - identity-mail:/app/.mail
+
+  library:
+    <<: *service
+    profiles: [split]
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/library/Ayence.Library.csproj }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Library: ${LIBRARY_DB:-Host=postgres;Database=ayence_library;Username=ayence;Password=${POSTGRES_PASSWORD}}
+      Services__Material: ${INTERNAL_SCHEME:-http}://material:${INTERNAL_PORT:-8080}
+
+  learning:
+    <<: *service
+    profiles: [split]
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/learning/Ayence.Learning.csproj }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Learning: ${LEARNING_DB:-Host=postgres;Database=ayence_learning;Username=ayence;Password=${POSTGRES_PASSWORD}}
+      Services__Library: ${INTERNAL_SCHEME:-http}://library:${INTERNAL_PORT:-8080}
+
+  material:
+    <<: *service
+    profiles: [assistant]
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/material/Ayence.Material.csproj }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Material: ${MATERIAL_DB:-Host=postgres;Database=ayence_material;Username=ayence;Password=${POSTGRES_PASSWORD}}
+      Services__Library: ${INTERNAL_SCHEME:-http}://library:${INTERNAL_PORT:-8080}
+      Storage__Root: /data/material
+      Storage__MaxCourseBytes: ${MATERIAL_COURSE_QUOTA_BYTES:-2147483648}
+      Extraction__Workers: ${EXTRACTION_WORKERS:-1}
+    volumes:
+      - material-blobs:/data/material
+
+  mcp:
+    <<: *service
+    profiles: [assistant]
+    build:
+      context: ..
+      dockerfile: deploy/service.Dockerfile
+      args: { PROJECT: services/mcp/Ayence.Mcp.csproj }
+    environment:
+      <<: *service-env
+      Services__Library: ${INTERNAL_SCHEME:-http}://library:${INTERNAL_PORT:-8080}
+      Services__Learning: ${INTERNAL_SCHEME:-http}://learning:${INTERNAL_PORT:-8080}
+      Services__Material: ${INTERNAL_SCHEME:-http}://material:${INTERNAL_PORT:-8080}
+      Services__Identity: ${INTERNAL_SCHEME:-http}://identity:${INTERNAL_PORT:-8080}
+    depends_on:
+      identity: { condition: service_healthy }
+
+  postgres:
+    <<: *contained
+    image: postgres:16-alpine
+    mem_limit: ${POSTGRES_MEMORY:-512m}
+    cpus: 2
+    environment:
+      POSTGRES_USER: ayence
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ayence -d postgres"]
+      start_period: 60s
+      start_interval: 2s
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  redis:
+    <<: *contained
+    image: redis:7-alpine
+    mem_limit: 128m
+    cpus: 0.5
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "volatile-lru",
+              "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      start_period: 60s
+      start_interval: 2s
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  backup:
+    <<: *contained
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    mem_limit: 128m
+    environment:
+      PGHOST: postgres
+      PGUSER: ayence
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DATABASES: ayence_identity ayence_library ayence_learning ayence_material
+      BACKUP_TIME: ${BACKUP_TIME:-03:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      RCLONE_CONFIG_R2_TYPE: ${RCLONE_CONFIG_R2_TYPE:-s3}
+      RCLONE_CONFIG_R2_PROVIDER: ${RCLONE_CONFIG_R2_PROVIDER:-Cloudflare}
+      RCLONE_CONFIG_R2_ENDPOINT: ${RCLONE_CONFIG_R2_ENDPOINT:-}
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${RCLONE_CONFIG_R2_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_R2_SECRET_ACCESS_KEY:-}
+    volumes:
+      - backups:/backups
+      - material-blobs:/data/material:ro
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  redisdata:
+  material-blobs:
+  identity-keys:
+  identity-mail:
+  certbot-www:
+  backups:

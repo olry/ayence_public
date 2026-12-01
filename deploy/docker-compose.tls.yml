@@ -1,0 +1,46 @@
+x-tls: &tls
+  environment: &tls-env
+    ASPNETCORE_URLS: https://+:8443
+    Kestrel__Certificates__Default__Path: /certs/svc/cert.pem
+    Kestrel__Certificates__Default__KeyPath: /certs/svc/key.pem
+    SSL_CERT_FILE: /certs/ca.pem
+
+services:
+  edge:
+    volumes:
+      - ./tls/internal/ca.pem:/etc/nginx/internal-ca.pem:ro
+  gateway-a:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/gateway:/certs/svc:ro
+  gateway-b:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/gateway:/certs/svc:ro
+  identity:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/identity:/certs/svc:ro
+  library:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/library:/certs/svc:ro
+  learning:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/learning:/certs/svc:ro
+  material:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/material:/certs/svc:ro
+  mcp:
+    environment: *tls-env
+    volumes:
+      - ./tls/internal/ca.pem:/certs/ca.pem:ro
+      - ./tls/internal/mcp:/certs/svc:ro

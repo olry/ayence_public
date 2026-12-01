@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.logs/
+.logs-dev.out
+.git/
+inbox/
+docs/
+tools/
+deploy/tls/certs/
+deploy/tls/keys/
+services/*/keys/
+services/*/.mail/
+*.local
+.env*
